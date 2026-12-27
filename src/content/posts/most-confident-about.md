@@ -1,5 +1,5 @@
 ---
-title: "The thing you’re most confident about is probably wrong"
+title: "The Thing You’re Most Confident About Is Probably Wrong"
 description: "On fluency, overconfidence, and why the experts most certain about the world are consistently the most wrong."
 date: 2026-03-22
 tags: ["research"]

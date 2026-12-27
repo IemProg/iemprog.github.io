@@ -15,6 +15,7 @@ const posts = defineCollection({
         message: 'Posts need exactly one tag: "research", "building" or "life".',
       }),
     draft: z.boolean().default(false),
+    featured: z.boolean().default(false),
     /** Where the post first appeared, if it was cross-posted. */
     originalUrl: z.string().url().optional(),
   }),

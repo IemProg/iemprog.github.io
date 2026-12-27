@@ -1,6 +1,6 @@
 ---
-title: "Does It Make The Boat Go Faster? Focus on Speed Instead of Maintenance for Faster Results"
-description: "The \"Will It Make the Boat Go Faster?\" Test: Focus on What Really Matters"
+title: "Does It Make the Boat Go Faster?"
+description: "Prioritizing work that actually moves the needle over the comfortable busywork of maintenance."
 date: 2024-06-15
 tags: ["building"]
 originalUrl: "https://imadmarouf.substack.com/p/does-it-make-the-boat-go-faster-focus"

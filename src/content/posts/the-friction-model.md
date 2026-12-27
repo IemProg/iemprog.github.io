@@ -1,8 +1,9 @@
 ---
 title: "The Friction Model: Why Starting Is the Hardest Part"
-description: "Why starting is harder than continuing, and how to engineer the fix"
+description: "Behavior follows the path of least resistance. Stop relying on willpower and redesign the friction around your work."
 date: 2026-01-11
 tags: ["life"]
+featured: true
 originalUrl: "https://imadmarouf.substack.com/p/behavior-is-water-friction-is-the"
 ---
 

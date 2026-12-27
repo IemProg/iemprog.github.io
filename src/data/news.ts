@@ -5,6 +5,10 @@ export interface NewsItem {
 }
 
 export const NEWS: NewsItem[] = [
+  {
+    date: '2026-12',
+    html: 'Released <a href="https://iemprog.github.io/MOSAIC/">MOSAIC</a>, an audit of mode collapse in reward-tuned image models and a training-free 1×-compute fix.',
+  },
   { date: '2026-11', html: 'Defended my PhD at Télécom Paris.' },
   {
     date: '2026-09',

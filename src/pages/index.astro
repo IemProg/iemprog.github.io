@@ -5,7 +5,7 @@ import { PUBLICATIONS } from '../data/publications';
 import { NEWS, formatMonth } from '../data/news';
 import Paper from '../components/Paper.astro';
 import Socials from '../components/Socials.astro';
-import { getPosts, formatDate } from '../lib/posts';
+import { getPosts, readingTime, formatDate, primaryTag } from '../lib/posts';
 
 const posts = (await getPosts()).slice(0, 3);
 const recentNews = NEWS.slice(0, 5);
@@ -19,12 +19,19 @@ const person = {
   url: 'https://iemprog.github.io/',
   image: 'https://iemprog.github.io/assets/img/prof_pic_color.jpg',
   jobTitle: 'AI Researcher',
-  description: 'AI researcher working on continual learning and the adaptation of pretrained vision and vision-language models.',
+  description: 'AI researcher working on continual learning, post-training, and the adaptation of pretrained vision and vision-language models.',
   alumniOf: [
     { '@type': 'CollegeOrUniversity', name: 'Télécom Paris, Institut Polytechnique de Paris' },
     { '@type': 'CollegeOrUniversity', name: 'Sorbonne Université' },
   ],
-  knowsAbout: ['Continual learning', 'Vision-language models', 'Model merging', 'Parameter-efficient fine-tuning'],
+  knowsAbout: [
+    'Continual learning',
+    'Vision-language models',
+    'Post-training & generative models',
+    'Data mixtures',
+    'Model merging',
+    'Parameter-efficient fine-tuning',
+  ],
   sameAs: [
     'https://www.linkedin.com/in/iemprog/',
     'https://scholar.google.com/citations?user=Z6xFbwQAAAAJ',
@@ -41,8 +48,8 @@ const person = {
     <div class="hero-text">
       <h1>Imad Eddine Marouf</h1>
       <p>
-        I'm an AI researcher working on continual learning: how pretrained models can keep adapting to new tasks
-        without forgetting what they already know. I recently completed my PhD at
+        I'm an AI researcher studying how pretrained models adapt without losing what they already know—across
+        continual learning, post-training of generative models, and data mixtures. I recently completed my PhD at
         <a href="https://www.telecom-paris.fr/" rel="noopener">Télécom Paris</a>, advised by
         <a href="http://stelat.eu/" rel="noopener">Stéphane Lathuilière</a> and
         <a href="https://enzotarta.github.io/" rel="noopener">Enzo Tartaglione</a>. During the PhD I was a student
@@ -109,14 +116,26 @@ const person = {
       <h2 class="label">Essays</h2>
       <a href="/writing/">All writing →</a>
     </div>
-    <ul class="rows">
+    <ul class="essay-list">
       {
-        posts.map((p) => (
-          <li>
-            <a href={`/writing/${p.id}/`}>{p.data.title}</a>
-            <span class="meta">{formatDate(p.data.date, 'short')}</span>
-          </li>
-        ))
+        posts.map((p) => {
+          const t = primaryTag(p);
+          return (
+            <li>
+              <a class="essay-row" href={`/writing/${p.id}/`}>
+                <div class="essay-main">
+                  <span class="essay-title">{p.data.title}</span>
+                  <span class="essay-sub">{p.data.description}</span>
+                </div>
+                <div class="essay-meta">
+                  {t && <span class="topic-pill">{t.label}</span>}
+                  <span class="meta">{readingTime(p.body)} min</span>
+                  <span class="meta">{formatDate(p.data.date, 'short')}</span>
+                </div>
+              </a>
+            </li>
+          );
+        })
       }
     </ul>
   </section>

@@ -2,17 +2,36 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Subscribe from '../../components/Subscribe.astro';
-import { getPosts, readingTime, formatDate, primaryTag, type Post } from '../../lib/posts';
+import { getPosts, getRelatedPosts, readingTime, formatDate, primaryTag, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, allPosts: posts } }));
 }
 
-const { post } = Astro.props as { post: Post };
-const { Content } = await render(post);
+const { post, allPosts } = Astro.props as { post: Post; allPosts: Post[] };
+const { Content, headings } = await render(post);
 const minutes = readingTime(post.body);
 const tag = primaryTag(post);
+const { prev, next, related } = getRelatedPosts(post, allPosts);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const showToc = tocHeadings.length >= 3;
+const canonicalUrl = new URL(`/writing/${post.id}/`, Astro.site).href;
+
+const blogPosting = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  url: canonicalUrl,
+  image: new URL(`/og/${post.id}.png`, Astro.site).href,
+  author: {
+    '@type': 'Person',
+    name: 'Imad Eddine Marouf',
+    url: 'https://iemprog.github.io/',
+  },
+};
 ---
 
 <Base
@@ -22,41 +41,391 @@ const tag = primaryTag(post);
   image={`/og/${post.id}.png`}
   imageAlt={`${post.data.title}: an essay by Imad Eddine Marouf`}
 >
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+  <script type="application/ld+json" set:html={JSON.stringify(blogPosting)} />
+
   <article>
+    <p class="post-crumb">
+      <a href="/writing/">← Writing</a>
+    </p>
+
     <header class="post-header">
       <h1>{post.data.title}</h1>
       {post.data.description && <p class="dek">{post.data.description}</p>}
-      <p class="meta">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · {minutes} min read
+      <div class="post-meta">
         {tag && (
-          <>
-            {' · '}
-            <a class="tag" href={`/writing/tag/${tag.id}/`}>{tag.label}</a>
-          </>
+          <a class="topic-pill topic-pill-link" href={`/writing/tag/${tag.id}/`}>
+            {tag.label}
+          </a>
         )}
-      </p>
+        <time class="meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span class="meta">{minutes} min read</span>
+      </div>
     </header>
+
+    {
+      showToc && (
+        <details class="toc">
+          <summary>
+            <span>In this essay</span>
+            <span class="meta">{tocHeadings.length} sections</span>
+          </summary>
+          <ol>
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'is-sub' : undefined}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
 
     <div class="prose">
       <Content />
     </div>
 
     <footer class="post-end">
+      <div class="post-end-row">
+        <div>
+          {
+            post.data.originalUrl ? (
+              <p class="post-origin">
+                First published on <a href={post.data.originalUrl} rel="noopener">Substack</a>.
+              </p>
+            ) : (
+              <p class="post-origin">
+                <a href="/writing/">← All writing</a>
+              </p>
+            )
+          }
+        </div>
+        <button type="button" class="copy-link-btn" data-copy-url={canonicalUrl} aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span>Copy link</span>
+        </button>
+      </div>
+
       {
-        post.data.originalUrl && (
-          <p>
-            First published on <a href={post.data.originalUrl} rel="noopener">Substack</a>.
-          </p>
+        (prev || next) && (
+          <nav class="post-nav" aria-label="Continue reading">
+            {prev ? (
+              <a class="post-nav-card" href={`/writing/${prev.id}/`}>
+                <span class="post-nav-label">← Previous</span>
+                <span class="post-nav-title">{prev.data.title}</span>
+                <span class="meta">{readingTime(prev.body)} min read</span>
+              </a>
+            ) : (
+              <div />
+            )}
+            {next && (
+              <a class="post-nav-card is-next" href={`/writing/${next.id}/`}>
+                <span class="post-nav-label">Next →</span>
+                <span class="post-nav-title">{next.data.title}</span>
+                <span class="meta">{readingTime(next.body)} min read</span>
+              </a>
+            )}
+          </nav>
         )
       }
-      <p><a href="/writing/">← All writing</a></p>
+
+      {
+        related.length > 0 && tag && (
+          <section class="post-related" aria-label={`More in ${tag.label}`}>
+            <div class="section-head">
+              <h2 class="label">More in {tag.label}</h2>
+              <a href={`/writing/tag/${tag.id}/`}>All {tag.label} →</a>
+            </div>
+            <ul class="essay-list">
+              {related.map((p) => (
+                <li>
+                  <a class="essay-row" href={`/writing/${p.id}/`}>
+                    <div class="essay-main">
+                      <span class="essay-title">{p.data.title}</span>
+                      <span class="essay-sub">{p.data.description}</span>
+                    </div>
+                    <div class="essay-meta">
+                      <span class="meta">{readingTime(p.body)} min</span>
+                      <span class="meta">{formatDate(p.data.date, 'short')}</span>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
     </footer>
   </article>
 
   <Subscribe />
 </Base>
 
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('read-progress');
+    if (bar && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var update = function () {
+        var el = document.documentElement;
+        var max = el.scrollHeight - el.clientHeight;
+        var pct = max > 0 ? Math.min(100, Math.max(0, (el.scrollTop / max) * 100)) : 0;
+        bar.style.transform = 'scaleX(' + pct / 100 + ')';
+      };
+      update();
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+    }
+
+    document.querySelectorAll('.copy-link-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var url = btn.getAttribute('data-copy-url') || window.location.href;
+        var span = btn.querySelector('span');
+        var done = function () {
+          if (span) span.textContent = 'Link copied';
+          btn.classList.add('is-copied');
+          clearTimeout(btn._t);
+          btn._t = setTimeout(function () {
+            if (span) span.textContent = 'Copy link';
+            btn.classList.remove('is-copied');
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done, function () {});
+        }
+      });
+    });
+  })();
+</script>
+
 <style>
-  .post-header .tag { color: inherit; text-decoration: none; }
-  .post-header .tag:hover { color: var(--accent); }
+  .read-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .post-crumb {
+    margin: 0 0 1rem;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+  }
+
+  .post-crumb a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .post-crumb a:hover {
+    color: var(--accent);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
+  }
+
+  .meta-dot {
+    color: var(--faint);
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+  }
+
+  .topic-pill-link {
+    text-decoration: none;
+  }
+
+  .topic-pill-link:hover {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .toc {
+    max-width: var(--measure);
+    margin: 0 0 2.25rem;
+    padding: 0.85rem 1.15rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+  }
+
+  .toc summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc summary > span:first-child::before {
+    content: '+ ';
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .toc[open] summary > span:first-child::before {
+    content: '− ';
+  }
+
+  .toc ol {
+    margin: 0.75rem 0 0.15rem;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.3rem;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .toc li.is-sub {
+    margin-left: 0.9rem;
+    list-style-type: circle;
+    font-size: 0.8125rem;
+  }
+
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+  }
+
+  .post-end {
+    margin-top: 3.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    max-width: var(--wide);
+  }
+
+  .post-end-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .post-origin {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .copy-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.42rem 0.75rem;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  }
+
+  .copy-link-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .copy-link-btn:hover,
+  .copy-link-btn.is-copied {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: transparent;
+  }
+
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 1.75rem;
+  }
+
+  .post-nav-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.15rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .post-nav-card:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+    color: inherit;
+  }
+
+  .post-nav-card.is-next {
+    text-align: right;
+  }
+
+  .post-nav-label {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .post-nav-title {
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .post-related {
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .post-nav-card.is-next {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .read-progress {
+      display: none;
+    }
+  }
 </style>

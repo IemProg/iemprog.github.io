@@ -5,7 +5,7 @@
  */
 import Base from '../../layouts/Base.astro';
 import Subscribe from '../../components/Subscribe.astro';
-import { getPosts, formatDate, primaryTag, TAGS, type TagId } from '../../lib/posts';
+import { getPosts, readingTime, formatDate, primaryTag, TAGS, type TagId } from '../../lib/posts';
 
 interface Props {
   tag?: TagId;
@@ -15,6 +15,9 @@ const { tag } = Astro.props;
 const all = await getPosts();
 const posts = tag ? all.filter((p) => p.data.tags[0] === tag) : all;
 const active = TAGS.find((t) => t.id === tag);
+
+// Flagship "Start here" essays shown on the unfiltered index only.
+const featured = !tag ? all.filter((p) => p.data.featured).slice(0, 3) : [];
 
 const chips = [
   { href: '/writing/', label: 'All', count: all.length, current: !tag },
@@ -32,18 +35,49 @@ for (const p of posts) {
   byYear.set(y, [...(byYear.get(y) ?? []), p]);
 }
 
-const intro = 'Essays on AI research, building companies, and the long game.';
+const defaultIntro = 'Essays on AI research, building companies, and the long game.';
+const intro = active ? active.description : defaultIntro;
 ---
 
 <Base
   title={active ? `Writing · ${active.label}` : 'Writing'}
-  description={active ? `Essays tagged ${active.label.toLowerCase()}. ${intro}` : intro}
+  description={active ? `Essays tagged ${active.label.toLowerCase()}. ${active.description}` : defaultIntro}
 >
-  <h1 class="page-title">Writing</h1>
-  <p class="page-intro">
-    {intro} Follow along by
-    <a href="/rss.xml">RSS</a> or <a href="https://imadmarouf.substack.com/subscribe" rel="noopener">email</a>.
-  </p>
+  <header class="writing-head">
+    <h1 class="page-title">{active ? `Writing · ${active.label}` : 'Writing'}</h1>
+    <p class="page-intro">
+      {intro} Follow along by <a href="/rss.xml">RSS</a> or{' '}
+      <a href="https://imadmarouf.substack.com/subscribe" rel="noopener">email</a>.
+    </p>
+  </header>
+
+  {
+    featured.length > 0 && (
+      <section class="featured-section" aria-label="Start here">
+        <div class="section-head">
+          <h2 class="label">Start here</h2>
+          <span class="meta">Selected essays</span>
+        </div>
+        <div class="featured-grid">
+          {featured.map((p) => {
+            const t = primaryTag(p);
+            const mins = readingTime(p.body);
+            return (
+              <a class="featured-card" href={`/writing/${p.id}/`}>
+                <div class="featured-meta">
+                  {t && <span class="topic-pill">{t.label}</span>}
+                  <span class="meta">{mins} min</span>
+                </div>
+                <h3 class="featured-title">{p.data.title}</h3>
+                <p class="featured-dek">{p.data.description}</p>
+                <span class="featured-cta">Read essay →</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )
+  }
 
   <nav class="chips" aria-label="Filter essays by topic">
     <ul>
@@ -65,20 +99,27 @@ const intro = 'Essays on AI research, building companies, and the long game.';
       <section class="year-group">
         <div class="section-head">
           <h2 class="label">{year}</h2>
+          <span class="meta">
+            {list.length} {list.length === 1 ? 'essay' : 'essays'}
+          </span>
         </div>
-        <ul class="rows">
+        <ul class="essay-list">
           {list.map((p) => {
             const t = primaryTag(p);
+            const mins = readingTime(p.body);
             return (
               <li>
-                <span>
-                  <a href={`/writing/${p.id}/`}>{p.data.title}</a>
-                  <span class="sub">{p.data.description}</span>
-                </span>
-                <span class="meta">
-                  {t && !tag && <span class="tag">{t.label}</span>}
-                  {formatDate(p.data.date, 'short')}
-                </span>
+                <a class="essay-row" href={`/writing/${p.id}/`}>
+                  <div class="essay-main">
+                    <span class="essay-title">{p.data.title}</span>
+                    <span class="essay-sub">{p.data.description}</span>
+                  </div>
+                  <div class="essay-meta">
+                    {t && !tag && <span class="topic-pill">{t.label}</span>}
+                    <span class="meta">{mins} min</span>
+                    <span class="meta">{formatDate(p.data.date, 'short')}</span>
+                  </div>
+                </a>
               </li>
             );
           })}
@@ -91,40 +132,134 @@ const intro = 'Essays on AI research, building companies, and the long game.';
 </Base>
 
 <style>
-  .chips { margin: 1.75rem 0 0; }
+  .writing-head {
+    margin-bottom: 0.5rem;
+  }
+
+  .featured-section {
+    margin-top: 2.25rem;
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .featured-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.15rem 1.2rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .featured-card:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+    color: inherit;
+    transform: translateY(-2px);
+  }
+
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .featured-title {
+    font-family: var(--serif);
+    font-size: 1.075rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.45rem;
+    color: var(--ink);
+    transition: color 0.15s ease;
+  }
+
+  .featured-card:hover .featured-title {
+    color: var(--accent);
+  }
+
+  .featured-dek {
+    font-size: 0.9rem;
+    line-height: 1.48;
+    color: var(--muted);
+    margin: 0 0 0.9rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-cta {
+    margin-top: auto;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--accent);
+  }
+
+  .chips {
+    margin: 2.25rem 0 0;
+  }
+
   .chips ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
+
   .chips a {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.4em;
+    gap: 0.45em;
     font-family: var(--sans);
     font-size: 0.8125rem;
+    font-weight: 500;
     line-height: 1;
-    padding: 0.45rem 0.8rem;
+    padding: 0.48rem 0.85rem;
+    background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: 999px;
     color: var(--muted);
     text-decoration: none;
     transition: color 0.15s, border-color 0.15s, background-color 0.15s;
   }
-  .chips a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .chips a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
   .chips a[aria-current='page'] {
     color: var(--accent);
     background: var(--accent-soft);
     border-color: transparent;
     font-weight: 600;
   }
+
   .chips .count {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-variant-numeric: tabular-nums;
-    opacity: 0.7;
+    opacity: 0.75;
   }
-  .meta .tag::after { content: '·'; margin: 0 0.45em; }
+
+  @media (max-width: 720px) {
+    .featured-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
 </style>

@@ -1,6 +1,6 @@
 ---
 title: "The Search Space Problem"
-description: "On failure, success stories and where to point your attention"
+description: "Why failure post-mortems flood the internet, why success is quieter, and where to point your attention."
 date: 2026-01-09
 tags: ["life"]
 originalUrl: "https://imadmarouf.substack.com/p/the-search-space-problem"

@@ -1,6 +1,6 @@
 ---
-title: "How to Stop Guessing and Start Building Products People Actually Want: The MOM Test"
-description: "The Mom Test: Because Your Idea is Only as Good as the Problems it Solves"
+title: "The Mom Test: Talking to Customers to Find Real Problems"
+description: "How to ask customer questions that surface real problems instead of polite compliments."
 date: 2024-06-28
 tags: ["building"]
 originalUrl: "https://imadmarouf.substack.com/p/how-to-stop-guessing-and-start-building"

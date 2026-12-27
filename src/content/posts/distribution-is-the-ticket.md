@@ -3,6 +3,7 @@ title: "Distribution Is the Ticket, Not the Moat"
 description: "Each attention channel opens, saturates, and closes. We are in the middle of one."
 date: 2026-04-18
 tags: ["building"]
+featured: true
 originalUrl: "https://imadmarouf.substack.com/p/distribution-is-the-ticket-not-the"
 ---
 

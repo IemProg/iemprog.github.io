@@ -1,8 +1,9 @@
 ---
-title: "For Anyone Thinking About a PhD in AI, Read this First"
-description: "Everything I’ve learnt had nothing to do with the research. What I wish I knew on day one."
+title: "For Anyone Thinking About a PhD in AI, Read This First"
+description: "Everything that shaped my PhD had little to do with the research. What I wish I had known on day one."
 date: 2026-02-28
 tags: ["research"]
+featured: true
 originalUrl: "https://imadmarouf.substack.com/p/for-anyone-thinking-about-a-phd-in"
 ---
 

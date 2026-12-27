@@ -1,6 +1,6 @@
 ---
 title: "Reasoning Through Mental Models"
-description: "Practical tools to navigate complexity and make better decisions"
+description: "Practical frameworks for slowing down, questioning assumptions, and making clearer decisions under uncertainty."
 date: 2025-06-23
 tags: ["research"]
 originalUrl: "https://imadmarouf.substack.com/p/reasoning-through-mental-models"

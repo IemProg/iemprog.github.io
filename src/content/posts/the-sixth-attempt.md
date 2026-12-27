@@ -1,6 +1,6 @@
 ---
 title: "The Sixth Attempt"
-description: "What six attempts taught me about consistency, decision fatigue, and architecting behavior"
+description: "What six attempts taught me about consistency, decision fatigue, and architecting behavior."
 date: 2025-12-09
 tags: ["life"]
 originalUrl: "https://imadmarouf.substack.com/p/the-sixth-attempt"

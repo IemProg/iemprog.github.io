@@ -7,14 +7,14 @@ import Paper from '../components/Paper.astro';
 
 <Base
   title="Research"
-  description="Papers on continual learning, model merging, and vision-language models."
+  description="Papers on continual learning, post-training of generative models, model merging, and vision-language models."
 >
   <h1 class="page-title">Research</h1>
   <p class="page-intro">
-    Pretrained models are usually adapted once, then frozen. I work on what comes after: adapting them to new tasks
-    and data without erasing what they already know. I mostly use continual learning, model merging and
-    parameter-efficient fine-tuning, on vision and vision-language models. More recently I've worked on data mixtures
-    for LLM pre-training.
+    Pretrained models are usually adapted once, then frozen. I work on what comes after: continual adaptation,
+    model merging, parameter-efficient fine-tuning, and post-training of generative image models—preserving what a
+    model already knows while improving what it does next. More recently I've also worked on data mixtures for LLM
+    pre-training.
   </p>
   <p class="page-intro">
     Code is on <a href="https://github.com/IemProg" rel="noopener">GitHub</a>, and the full list is on
@@ -28,7 +28,10 @@ import Paper from '../components/Paper.astro';
   </div>
 
   <section class="section">
-    <div class="section-head"><h2 class="label">Papers</h2></div>
+    <div class="section-head">
+      <h2 class="label">Papers</h2>
+      <span class="meta">{PUBLICATIONS.length} papers</span>
+    </div>
     {PUBLICATIONS.map((p) => <Paper p={p} details />)}
   </section>
 

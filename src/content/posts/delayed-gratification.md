@@ -1,6 +1,6 @@
 ---
-title: "Understanding the Cause-and-Effect Timeframes: The Delayed Gratification Advantage"
-description: "The Long Game: Because Life Isn't a Sprint, It's a Marathon (With Some Amazing Views Along the Way)"
+title: "Cause, Effect, and the Delayed Gratification Advantage"
+description: "Why the returns on meaningful work lag behind the effort—and how to stay in the game long enough to collect them."
 date: 2024-06-05
 tags: ["life"]
 originalUrl: "https://imadmarouf.substack.com/p/understanding-the-cause-and-effect"

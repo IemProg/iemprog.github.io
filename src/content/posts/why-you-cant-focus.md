@@ -1,6 +1,6 @@
 ---
 title: "Why You Can't Focus (It's Not a Discipline Problem)"
-description: "System 2: Why your brain was built to wander and the design that works with it"
+description: "Why your brain is built to wander, why willpower fails, and how to design an environment for deep work."
 date: 2026-02-07
 tags: ["life"]
 originalUrl: "https://imadmarouf.substack.com/p/why-you-cant-focus-its-not-a-discipline"
